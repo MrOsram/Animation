@@ -30,6 +30,12 @@ jobs:
           mkdir -p _site
           cp gallery.html _site/index.html
           cp gallery.html _site/gallery.html
+          # تصاویر AVIF بیرونی که گالری به آن‌ها ارجاع می‌دهد
+          cp -r img _site/img
+          # بسته‌های دانلود: آرشیو کامل از مخزن، نسخه‌ی وب از img/
+          mkdir -p _site/downloads
+          cp downloads/*.zip _site/downloads/
+          (cd _site/img && zip -q -0 -r ../downloads/story-images-web-avif.zip .)
           # جلوگیری از پردازش Jekyll
           touch _site/.nojekyll
 

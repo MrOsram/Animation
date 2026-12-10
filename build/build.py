@@ -12,7 +12,7 @@ EX = os.path.join(ROOT, "extracted")
 OUTDIR = os.path.join(ROOT, "build", "out")
 OUT = os.path.join(ROOT, "gallery.html")
 INDEX = os.path.join(ROOT, "index.html")
-THUMB_W, FULL_W, FULL_Q, THUMB_Q = 900, 2000, 86, 72
+THUMB_W, FULL_W, FULL_Q, THUMB_Q = 640, 1600, 82, 60
 
 # --- نقشه‌ی تکراری‌ها ---------------------------------------------------------
 by_hash = {}
@@ -22,11 +22,14 @@ for dp, _, fs in os.walk(EX):
         rel = os.path.relpath(p, EX)
         by_hash.setdefault(hashlib.md5(open(p, "rb").read()).hexdigest(), []).append(rel)
 
-def enc(im, w, q):
+def enc(im, w, q, codec="WEBP"):
     if im.width > w:
         im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
     b = io.BytesIO()
-    im.convert("RGB").save(b, "WEBP", quality=q, method=6)
+    if codec == "AVIF":
+        im.convert("RGB").save(b, "AVIF", quality=q)
+    else:
+        im.convert("RGB").save(b, "WEBP", quality=q, method=6)
     return base64.b64encode(b.getvalue()).decode()
 
 items = []
@@ -38,7 +41,7 @@ for it in ITEMS:
     h = hashlib.md5(open(src, "rb").read()).hexdigest()
     related = sorted(p for p in by_hash[h] if p != it["file"])
     im = Image.open(src)
-    thumb, full = enc(im, THUMB_W, THUMB_Q), enc(im, FULL_W, FULL_Q)
+    thumb, full = enc(im, THUMB_W, THUMB_Q, "AVIF"), enc(im, FULL_W, FULL_Q, "AVIF")
     total_raw += os.path.getsize(src)
     items.append(dict(
         it, w=im.width, h=im.height, bytes=os.path.getsize(src),
@@ -63,16 +66,21 @@ def build_stage2():
         if not os.path.exists(png):
             continue
         im = Image.open(png).convert("RGB")
-        webp = os.path.join(OUTDIR, name + ".webp")
-        if os.path.exists(webp):
-            # از WEBP آماده (۱۹۲۰ پیکسل) استفاده می‌کنیم: سریع و سبک
-            small = Image.open(webp).convert("RGB")
-            full = base64.b64encode(open(webp, "rb").read()).decode()
-            thumb = enc(small, THUMB_W, THUMB_Q)
+        webav = os.path.join(ROOT, "build", "web", name + ".avif")
+        master = os.path.join(ROOT, "build", "master", name + ".avif")
+        if os.path.exists(webav):
+            # فقط بندانگشتی درون خط؛ تصویر کامل به‌صورت فایل جدا کنار گالری
+            small = Image.open(webav).convert("RGB")
+            thumb = enc(small, THUMB_W, THUMB_Q, "AVIF")
+            full = ""
+            full_mime, full_ext = "image/avif", "avif"
             gw, gh = small.width, small.height
+            src_url = f"img/{name}.avif"
         else:
             thumb, full = enc(im, THUMB_W, THUMB_Q), enc(im, FULL_W, FULL_Q)
+            full_mime, full_ext = "image/webp", "webp"
             gw, gh = im.width, im.height
+            src_url = ""
         out.append(dict(
             file="", slug=meta["slug"], order=meta["order"],
             chapter=meta["chapter"], title=meta["title"], title_en=meta["title_en"],
@@ -86,7 +94,10 @@ def build_stage2():
             sheet_cell=key,
             raw=list(report.get(name, {}).get("raw", [])),
             upscale=4,
-            gallery_file=f"build/out/{name}.webp",
+            gallery_file=src_url,
+            full_mime=full_mime, full_ext=full_ext,
+            master_bytes=(os.path.getsize(master) if os.path.exists(master) else 0),
+            web_bytes=(os.path.getsize(webav) if os.path.exists(webav) else 0),
         ))
     # نرمال‌سازی اندازه‌ها در دسته‌ی دوم
     for i, it in enumerate(out, 1):
@@ -100,7 +111,23 @@ for it in items:
     it["sheet_title"] = ""
     it["upscale"] = 1
     it["gallery_file"] = ""
+    it["full_mime"] = "image/webp"
+    it["full_ext"] = "webp"
 items_all = stage2 + items
+
+# --- کپی نسخه‌ی وب AVIF کنار گالری -------------------------------------------
+IMG_DIR = os.path.join(ROOT, "img")
+os.makedirs(IMG_DIR, exist_ok=True)
+copied = 0
+for it in stage2:
+    base = os.path.basename(it["gallery_file"])
+    src = os.path.join(ROOT, "build", "web", base)
+    dst = os.path.join(IMG_DIR, base)
+    if os.path.exists(src):
+        if (not os.path.exists(dst)) or os.path.getmtime(src) > os.path.getmtime(dst):
+            import shutil
+            shutil.copy2(src, dst)
+        copied += 1
 
 # --- بررسی پوشش: هر تصویر یکتا باید دقیقاً یک کارت داشته باشد -----------------
 covered = {i["file"] for i in items}
@@ -132,3 +159,4 @@ open(INDEX, "w", encoding="utf-8").write(INDEX_HEAD + html)
 
 print(f"{len(items)} items ({len(stage2)} new + {len(items)-len(stage2)} original) -> {OUT}  {os.path.getsize(OUT)/1024/1024:.2f} MB")
 print(f"index -> {INDEX}  {os.path.getsize(INDEX)/1024/1024:.2f} MB")
+print(f"img/  -> {copied} AVIF files")

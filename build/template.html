@@ -70,8 +70,10 @@
   <h1>گالری پروژه — «شکاف سرخ»</h1>
   <div class="sub" id="sub"></div>
   <div class="sub" style="margin-top:6px">
-    بسته‌ی کامل ۳۹ فریم (WEBP، ۸.۷ مگابایت):
-    <a href="downloads/story-images-web.zip" download>دانلود ZIP همراه توضیحات و فراداده</a>
+    بسته‌ی کامل ۳۹ فریم — قالب AVIF، همراه توضیحات و فراداده:
+    <a href="downloads/story-images-full-avif.zip" download>رزولوشن کامل ۴× (۴۲ مگابایت)</a>
+    &nbsp;|&nbsp;
+    <a href="downloads/story-images-web-avif.zip" download>نسخه‌ی وب ۱۸۰۰px (۶ مگابایت)</a>
   </div>
 </header>
 
@@ -138,6 +140,13 @@ ITEMS.forEach(it => {
   shot.innerHTML = `<img loading="lazy" alt="${esc(it.title)}" src="data:image/webp;base64,${it.thumb}">
     <span class="badge"></span><span class="pick">انتخاب</span>`;
   shot.addEventListener("click", () => toggle(it.slug));
+  // دیدن تصویر در اندازه‌ی کامل (فایل جدا، نه درون‌خط)
+  shot.addEventListener("dblclick", () => {
+    if (it.gallery_file) window.open(it.gallery_file, "_blank");
+  });
+  shot.title = it.gallery_file
+    ? "کلیک: انتخاب / لغو — دوبار کلیک: نمایش اندازه‌ی کامل"
+    : "انتخاب / لغو انتخاب";
 
   const body = document.createElement("div");
   body.className = "body";
@@ -157,16 +166,28 @@ ITEMS.forEach(it => {
       ${it.set === 'B'
         ? `<div>برش از شیت: <code>${esc(it.sheet_title)}</code> — سلول <code>${esc(it.sheet_cell)}</code></div>
            <div>اندازه‌ی پیش از ارتقا: ${fa(it.raw[0] || '—')} × ${fa(it.raw[1] || '—')} پیکسل &nbsp;|&nbsp; بزرگ‌نمایی: <span class="up">Real-ESRGAN ۴×</span></div>
-           <div>فایل خروجی: <code>${esc(it.source)}</code></div>`
+           <div>فایل خروجی: <code>${esc(it.source)}</code></div>
+           <div>نسخه‌ی آرشیو AVIF: ${fa((it.master_bytes/1048576).toFixed(2))} مگابایت &nbsp;|&nbsp; نسخه‌ی وب AVIF: ${fa(Math.round(it.web_bytes/1024))} کیلوبایت</div>`
         : `<div>فایل مبدأ: <code>extracted/${esc(it.file)}</code></div>
            <div>فایل‌های یکسان در آرشیو (${fa(it.dup_count)} نسخه): ${relHtml}</div>`}
       ${it.ocr ? `<div>متن روی تصویر: <code>${esc(it.ocr)}</code></div>` : ""}
-      <div style="margin-top:6px"><a href="#" data-dl="${esc(it.slug)}">دانلود همین تصویر</a></div>
+      ${it.gallery_file
+        ? `<div style="margin-top:6px"><a href="${esc(it.gallery_file)}" target="_blank" rel="noopener">نمایش اندازه‌ی کامل</a>
+           &nbsp;|&nbsp; <a href="${esc(it.gallery_file)}" download="${esc(it.slug)}.${esc(it.full_ext || 'avif')}">دانلود همین تصویر</a></div>`
+        : `<div style="margin-top:6px"><a href="#" data-dl="${esc(it.slug)}">دانلود همین تصویر</a></div>`}
     </div>`;
-  body.querySelector("[data-dl]").addEventListener("click", e => {
+  const dlLink = body.querySelector("[data-dl]");
+  if (dlLink) dlLink.addEventListener("click", e => {
     e.preventDefault();
-    const blob = b64toBlob(it.full, "image/webp");
-    saveBlob(blob, `${it.slug}.webp`);
+    if (it.gallery_file) {
+      // فایل جدا: لینک دانلود مستقیم (بدون ساختن Blob اضافی)
+      const a = document.createElement("a");
+      a.href = it.gallery_file; a.download = `${it.slug}.${it.full_ext || "avif"}`;
+      a.click();
+      return;
+    }
+    const blob = b64toBlob(it.full, it.full_mime || "image/webp");
+    saveBlob(blob, `${it.slug}.${it.full_ext || "webp"}`);
   });
 
   card.append(shot, body);
@@ -416,16 +437,31 @@ function saveBlob(blob, name) {
 }
 
 /* ---------- دانلود ---------- */
-document.getElementById("dl").onclick = () => {
+document.getElementById("dl").onclick = async () => {
   const picked = order.map(s => ITEMS.find(x => x.slug === s));
   statusEl.textContent = "در حال آماده‌سازی بسته…";
   dlBtn.disabled = true;
+
+  // تصاویر مجموعه‌ی تازه فایل جدا هستند؛ اول آن‌ها را واکشی می‌کنیم
+  const fetched = {};
+  for (const it of picked) {
+    if (!it.gallery_file) continue;
+    try {
+      const r = await fetch(it.gallery_file);
+      if (!r.ok) throw new Error(r.status);
+      fetched[it.slug] = new Uint8Array(await r.arrayBuffer());
+    } catch (e) {
+      fetched[it.slug] = null;
+    }
+  }
 
   setTimeout(() => {
     try {
       const files = [];
       picked.forEach((it, i) => {
-        files.push({ name: `images/${String(i + 1).padStart(2, "0")}-${it.slug}.webp`, data: b64toBytes(it.full) });
+        const data = it.gallery_file ? fetched[it.slug] : b64toBytes(it.full);
+        if (!data) return;
+        files.push({ name: `images/${String(i + 1).padStart(2, "0")}-${it.slug}.${it.full_ext || "webp"}`, data });
       });
       files.push({ name: "README.txt", data: new TextEncoder().encode(buildText(picked)) });
       files.push({ name: "metadata.json", data: new TextEncoder().encode(buildJSON(picked)) });
