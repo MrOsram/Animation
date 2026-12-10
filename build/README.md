@@ -3,6 +3,18 @@
 فایل نهایی: **`gallery.html`** در ریشه‌ی مخزن — یک فایل خودبسنده (تصاویر به‌صورت base64 درون HTML)
 که بدون سرور و بدون اینترنت باز می‌شود.
 
+**`index.html`** یک کپی تولید‌شده از همان فایل است تا ورودی GitHub Pages باشد؛ محتوای هر دو
+همیشه یکسان است و با اجرای `python3 build/build.py` هر دو با هم بازنویسی می‌شوند.
+
+## انتشار روی GitHub Pages
+
+`.github/workflows/pages.yml` با هر push به `main` فایل گالری را منتشر می‌کند:
+
+<https://mrosram.github.io/Animation/>
+
+در تنظیمات مخزن، Pages روی حالت **GitHub Actions** است. برای انتشار دستی، از تب Actions
+workflow «Deploy gallery to GitHub Pages» را با `workflow_dispatch` اجرا کنید.
+
 ## بازتولید
 
 ```bash

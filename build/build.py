@@ -9,6 +9,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EX = os.path.join(ROOT, "extracted")
 OUT = os.path.join(ROOT, "gallery.html")
+INDEX = os.path.join(ROOT, "index.html")
 THUMB_W, FULL_W, FULL_Q, THUMB_Q = 900, 2000, 86, 72
 
 # --- نقشه‌ی تکراری‌ها ---------------------------------------------------------
@@ -61,4 +62,11 @@ tpl = open(os.path.join(ROOT, "build", "template.html"), encoding="utf-8").read(
 html = (tpl.replace("/*__DATA__*/", data)
            .replace("/*__CHAPTERS__*/", json.dumps(chapters, ensure_ascii=False)))
 open(OUT, "w", encoding="utf-8").write(html)
+
+# index.html = نقطه‌ی ورود GitHub Pages (همان فایل، بدون تغییر محتوا)
+INDEX_HEAD = ('<!-- GitHub Pages entry point — '
+              'generated copy of gallery.html by build/build.py -->\n')
+open(INDEX, "w", encoding="utf-8").write(INDEX_HEAD + html)
+
 print(f"{len(items)} items -> {OUT}  {os.path.getsize(OUT)/1024/1024:.2f} MB")
+print(f"index -> {INDEX}  {os.path.getsize(INDEX)/1024/1024:.2f} MB")

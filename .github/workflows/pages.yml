@@ -1,0 +1,56 @@
+name: Deploy gallery to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# فقط یک استقرار در هر لحظه؛ اجرای جدید جای اجرای در جریان را می‌گیرد
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare site
+        # فایل گالری خودبسنده است؛ فقط همان را به‌عنوان صفحه‌ی اصلی منتشر می‌کنیم
+        run: |
+          set -e
+          test -f gallery.html || { echo "gallery.html not found"; exit 1; }
+          mkdir -p _site
+          cp gallery.html _site/index.html
+          cp gallery.html _site/gallery.html
+          # جلوگیری از پردازش Jekyll
+          touch _site/.nojekyll
+
+      - name: Report size
+        run: du -h _site/* | sort -h
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
