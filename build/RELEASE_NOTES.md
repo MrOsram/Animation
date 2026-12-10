@@ -7,8 +7,8 @@
 
 | فایل | قالب | کاربرد |
 | --- | --- | --- |
-| `story-images-web.zip` | WEBP (عرض ۱۹۲۰) | وب، گالری، اسلایدشو |
-| `story-images-full-png.zip` | PNG (تا ۶۶۸۸ پیکسل) | آرشیو و چاپ |
+| `downloads/story-images-web.zip` | WEBP (عرض ۱۹۲۰) | وب، گالری، اسلایدشو — درون مخزن، قابل دانلود از گالری |
+| `build/zips/story-images-full-png.zip` | PNG (تا ۶۶۸۸ پیکسل) | آرشیو و چاپ — محلی و سنگین (۳۳۹ مگابایت)، با `build/make_zips.py` بازساختنی |
 
 هر بسته شامل `README.txt` با فهرست و توضیح فارسی هر تصویر و `metadata.json` ساخت‌یافته است.
 
