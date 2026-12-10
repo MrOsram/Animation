@@ -34,7 +34,30 @@ const cards = [...d.querySelectorAll('.card')];
 ok(cards.length === 67, `۶۷ کارت ساخته شد — ۳۹ برش تازه + ۲۸ اصلی (${cards.length})`);
 ok(d.querySelectorAll('.card[data-set="B"]').length === 39, '۳۹ کارت در مجموعه‌ی برش تازه');
 ok(d.querySelectorAll('.card[data-set="A"]').length === 28, '۲۸ کارت در مجموعه‌ی اصلی');
-ok(cards.every(c => c.querySelector('img').src.startsWith('data:image/webp;base64,')), 'همه‌ی تصاویر درون‌خط (base64) هستند');
+// مهم: نوع MIME باید با محتوای واقعی یکی باشد، وگرنه مرورگر تصویر را نشان نمی‌دهد
+const thumbMi = cards.map(c => {
+  const src = c.querySelector('img').src;
+  const mime = (src.match(/^data:([^;]+);base64,/) || [])[1] || '';
+  const head = Buffer.from(src.slice(src.indexOf(',') + 1, src.indexOf(',') + 200), 'base64');
+  const isAvif = head.slice(4, 8).toString() === 'ftyp' && /avi[fs]/.test(head.slice(8, 32).toString('latin1'));
+  const isWebp = head.slice(8, 12).toString() === 'WEBP';
+  const real = isAvif ? 'image/avif' : isWebp ? 'image/webp' : 'unknown';
+  return { mime, real };
+});
+ok(thumbMi.every(t => t.mime === t.real && t.real !== 'unknown'),
+   `نوع MIME بندانگشتی‌ها با داده یکی است (${[...new Set(thumbMi.map(t => t.mime))].join(', ')})`);
+// نسخه‌ی کامل (دانلود) هم باید برچسب درست داشته باشد، وگرنه فایل خراب دانلود می‌شود
+const extOf = x => (x.getAttribute('download') || '').split('.').pop();
+const avifCards = [...d.querySelectorAll('.card')].filter(c => c.querySelector('.meta a[download]'));
+const webpCards = [...d.querySelectorAll('.card')].filter(c => c.querySelector('.meta a[data-dl]'));
+ok(avifCards.length === 39 && webpCards.length === 28,
+   `هر کارت یک راه دانلود دارد (${avifCards.length} AVIF + ${webpCards.length} درون‌خط)`);
+ok(avifCards.every(c => extOf(c.querySelector('.meta a[download]')) === 'avif'),
+   `پسوند دانلود مجموعه‌ی تازه avif است (${[...new Set(avifCards.map(c => extOf(c.querySelector('.meta a[download]'))))].join(', ')})`);
+// مجموعه‌ی A فایل درون‌خط WebP دارد؛ پسوند باید همان باشد
+const inlineTypes = [...d.querySelectorAll('.card')].filter(c => !c.querySelector('.meta a[download]'))
+  .map(c => { const src = c.querySelector('img').src; return (src.match(/^data:([^;]+);/) || [])[1]; });
+ok(inlineTypes.every(t => t === 'image/webp'), 'تصاویر درون‌خط WebP هستند (پسوند دانلود webp)');
 ok(cards.every(c => c.querySelector('.desc p').textContent.trim().length > 80), 'همه‌ی کارت‌ها توضیح متنی دارند');
 ok(cards.every(c => /ابعاد (نسخه‌ی کامل|:)/.test(c.querySelector('.meta').textContent)), 'اطلاعات فنی در هر کارت هست');
 ok(cards.every(c => c.querySelector('.meta').textContent.includes('شناسه:')), 'شناسه در هر کارت هست');

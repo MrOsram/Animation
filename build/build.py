@@ -41,13 +41,17 @@ for it in ITEMS:
     h = hashlib.md5(open(src, "rb").read()).hexdigest()
     related = sorted(p for p in by_hash[h] if p != it["file"])
     im = Image.open(src)
-    thumb, full = enc(im, THUMB_W, THUMB_Q, "AVIF"), enc(im, FULL_W, FULL_Q, "AVIF")
+    # بندانگشتی WebP: همه‌ی مرورگرها آن را نشان می‌دهند
+    thumb, full = enc(im, THUMB_W, THUMB_Q), enc(im, FULL_W, FULL_Q)
     total_raw += os.path.getsize(src)
+    import base64 as _b64
+    _th = Image.open(io.BytesIO(_b64.b64decode(thumb))).convert("L")
+    _mean = sum(_th.getdata()) / (_th.width * _th.height)
     items.append(dict(
-        it, w=im.width, h=im.height, bytes=os.path.getsize(src),
+        it, w=im.width, h=im.height, bytes=os.path.getsize(src), dark=_mean < 22,
         kb=round(os.path.getsize(src) / 1024), thumb=thumb, full=full,
         related=related, dup_count=len(related) + 1,
-        gw=im.width, gh=im.height,
+        gw=im.width, gh=im.height, thumb_mime="image/webp",
     ))
 
 # --- مجموعه‌ی دوم: تصاویر برش‌خورده و ارتقایافته ---------------------------------
@@ -71,7 +75,7 @@ def build_stage2():
         if os.path.exists(webav):
             # فقط بندانگشتی درون خط؛ تصویر کامل به‌صورت فایل جدا کنار گالری
             small = Image.open(webav).convert("RGB")
-            thumb = enc(small, THUMB_W, THUMB_Q, "AVIF")
+            thumb = enc(small, THUMB_W, THUMB_Q)
             full = ""
             full_mime, full_ext = "image/avif", "avif"
             gw, gh = small.width, small.height
@@ -87,7 +91,7 @@ def build_stage2():
             desc=meta["desc"], tags=meta["tags"],
             w=im.width, h=im.height, gw=gw, gh=gh, bytes=os.path.getsize(png),
             kb=round(os.path.getsize(png) / 1024),
-            thumb=thumb, full=full, related=[], dup_count=1,
+            thumb=thumb, full=full, related=[], dup_count=1, thumb_mime="image/webp",
             set="B", set_title="برش تازه + ارتقای ۴×",
             source=f"build/out/{name}.png",
             sheet_title=SHEETS[meta["sheet"]]["title"],
