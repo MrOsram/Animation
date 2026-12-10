@@ -27,6 +27,9 @@
   .card.on { border-color:var(--sel); box-shadow:0 0 0 2px #f0c9cb inset; }
   .shot { position:relative; background:#111; cursor:pointer; display:block; width:100%; border:0; padding:0; }
   .shot img { display:block; width:100%; height:auto; }
+  .darktag { position:absolute; bottom:6px; right:6px; background:rgba(0,0,0,.62);
+             color:#ffd9a0; border:1px solid rgba(255,217,160,.45); border-radius:6px;
+             padding:2px 7px; font-size:11px; pointer-events:none; }
   .badge { position:absolute; top:8px; inset-inline-start:8px; background:var(--sel); color:#fff;
            font-size:13px; font-weight:bold; padding:2px 9px; border-radius:999px; display:none; }
   .card.on .badge { display:block; }
@@ -137,8 +140,10 @@ ITEMS.forEach(it => {
   shot.className = "shot";
   shot.type = "button";
   shot.title = "انتخاب / لغو انتخاب";
-  shot.innerHTML = `<img loading="lazy" alt="${esc(it.title)}" src="data:image/webp;base64,${it.thumb}">
-    <span class="badge"></span><span class="pick">انتخاب</span>`;
+  // نوع MIME باید با داده یکی باشد؛ وگرنه مرورگر تصویر را نشان نمی‌دهد
+  shot.innerHTML = `<img loading="lazy" alt="${esc(it.title)}" src="data:${it.thumb_mime || "image/webp"};base64,${it.thumb}">
+    <span class="badge"></span><span class="pick">انتخاب</span>${it.dark
+      ? '<span class="darktag">قاب تیره — عمداً کم‌نور</span>' : ''}`;
   shot.addEventListener("click", () => toggle(it.slug));
   // دیدن تصویر در اندازه‌ی کامل (فایل جدا، نه درون‌خط)
   shot.addEventListener("dblclick", () => {
