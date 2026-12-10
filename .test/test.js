@@ -23,10 +23,23 @@ const w = dom.window, d = w.document;
 const ok = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode = 1; } else console.log('PASS:', m); };
 
 const cards = [...d.querySelectorAll('.card')];
-ok(cards.length === 28, `۲۸ کارت ساخته شد (${cards.length})`);
+ok(cards.length === 67, `۶۷ کارت ساخته شد — ۳۹ برش تازه + ۲۸ اصلی (${cards.length})`);
+ok(d.querySelectorAll('.card[data-set="B"]').length === 39, '۳۹ کارت در مجموعه‌ی برش تازه');
+ok(d.querySelectorAll('.card[data-set="A"]').length === 28, '۲۸ کارت در مجموعه‌ی اصلی');
 ok(cards.every(c => c.querySelector('img').src.startsWith('data:image/webp;base64,')), 'همه‌ی تصاویر درون‌خط (base64) هستند');
 ok(cards.every(c => c.querySelector('.desc p').textContent.trim().length > 80), 'همه‌ی کارت‌ها توضیح متنی دارند');
-ok(cards.every(c => c.querySelector('.meta').textContent.includes('ابعاد:')), 'اطلاعات فنی در هر کارت هست');
+ok(cards.every(c => /ابعاد (نسخه‌ی کامل|:)/.test(c.querySelector('.meta').textContent)), 'اطلاعات فنی در هر کارت هست');
+ok(cards.every(c => c.querySelector('.meta').textContent.includes('شناسه:')), 'شناسه در هر کارت هست');
+
+// فیلتر مجموعه‌ها: «برش تازه» و «اصلی»
+const setBtns = [...d.querySelectorAll('#filters > button')];
+const shownNow = () => cards.filter(c => !c.hidden).length;
+setBtns[1].click();
+ok(shownNow() === 39, `فیلتر «برش تازه» فقط ۳۹ کارت را نشان می‌دهد (${shownNow()})`);
+setBtns[2].click();
+ok(shownNow() === 28, `فیلتر «مجموعه‌ی اصلی» فقط ۲۸ کارت را نشان می‌دهد (${shownNow()})`);
+setBtns[0].click();
+ok(shownNow() === 67, `فیلتر «همه» همه‌ی ۶۷ کارت را برمی‌گرداند (${shownNow()})`);
 
 // انتخاب با کلیک روی تصویر، به ترتیب مشخص و غیرترتیبی
 const pickOrder = [4, 0, 2];

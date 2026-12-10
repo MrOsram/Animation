@@ -1,0 +1,435 @@
+[
+ {
+  "dir": "out",
+  "file": "01-hunter-crossing-the-flood.png",
+  "before": [
+   1240,
+   2216
+  ],
+  "after": [
+   1238,
+   2210
+  ],
+  "cuts": [
+   [
+    "top",
+    2
+   ],
+   [
+    "left",
+    2
+   ],
+   [
+    "right",
+    4
+   ]
+  ]
+ },
+ {
+  "dir": "out",
+  "file": "02-hunter-walking-toward-patrol.png",
+  "before": [
+   1240,
+   2216
+  ],
+  "after": [
+   1238,
+   2211
+  ],
+  "cuts": [
+   [
+    "top",
+    2
+   ],
+   [
+    "right",
+    5
+   ]
+  ]
+ },
+ {
+  "dir": "out",
+  "file": "03-first-lunge.png",
+  "before": [
+   1248,
+   2216
+  ],
+  "after": [
+   1238,
+   2206
+  ],
+  "cuts": [
+   [
+    "top",
+    3
+   ],
+   [
+    "bottom",
+    7
+   ],
+   [
+    "left",
+    6
+   ],
+   [
+    "right",
+    4
+   ]
+  ]
+ },
+ {
+  "dir": "out",
+  "file": "04-low-stance-blade-arc.png",
+  "before": [
+   1240,
+   2216
+  ],
+  "after": [
+   1237,
+   2211
+  ],
+  "cuts": [
+   [
+    "top",
+    3
+   ],
+   [
+    "left",
+    2
+   ],
+   [
+    "right",
+    3
+   ]
+  ]
+ },
+ {
+  "dir": "out",
+  "file": "05-blades-meeting.png",
+  "before": [
+   1240,
+   2216
+  ],
+  "after": [
+   1238,
+   2211
+  ],
+  "cuts": [
+   [
+    "top",
+    2
+   ],
+   [
+    "right",
+    5
+   ]
+  ]
+ },
+ {
+  "dir": "out",
+  "file": "06-leaping-strike.png",
+  "before": [
+   1240,
+   2216
+  ],
+  "after": [
+   1237,
+   2206
+  ],
+  "cuts": [
+   [
+    "top",
+    3
+   ],
+   [
+    "left",
+    6
+   ],
+   [
+    "right",
+    4
+   ]
+  ]
+ },
+ {
+  "dir": "out",
+  "file": "07-full-moon-slash.png",
+  "before": [
+   1244,
+   2216
+  ],
+  "after": [
+   1239,
+   2213
+  ],
+  "cuts": [
+   [
+    "bottom",
+    5
+   ],
+   [
+    "right",
+    3
+   ]
+  ]
+ },
+ {
+  "dir": "out",
+  "file": "08-aftermath-lone-stand.png",
+  "before": [
+   1244,
+   2216
+  ],
+  "after": [
+   1239,
+   2211
+  ],
+  "cuts": [
+   [
+    "bottom",
+    5
+   ],
+   [
+    "right",
+    5
+   ]
+  ]
+ },
+ {
+  "dir": "out",
+  "file": "09-walking-past-the-torii.png",
+  "before": [
+   1244,
+   2216
+  ],
+  "after": [
+   1239,
+   2207
+  ],
+  "cuts": [
+   [
+    "bottom",
+    5
+   ],
+   [
+    "left",
+    6
+   ],
+   [
+    "right",
+    3
+   ]
+  ]
+ },
+ {
+  "dir": "out_alt",
+  "file": "01-hunter-crossing-the-flood.png",
+  "before": [
+   1240,
+   2216
+  ],
+  "after": [
+   1238,
+   2213
+  ],
+  "cuts": [
+   [
+    "top",
+    2
+   ],
+   [
+    "right",
+    3
+   ]
+  ]
+ },
+ {
+  "dir": "out_alt",
+  "file": "02-hunter-walking-toward-patrol.png",
+  "before": [
+   1240,
+   2216
+  ],
+  "after": [
+   1240,
+   2212
+  ],
+  "cuts": [
+   [
+    "right",
+    4
+   ]
+  ]
+ },
+ {
+  "dir": "out_alt",
+  "file": "03-first-lunge.png",
+  "before": [
+   1248,
+   2216
+  ],
+  "after": [
+   1241,
+   2207
+  ],
+  "cuts": [
+   [
+    "bottom",
+    7
+   ],
+   [
+    "left",
+    6
+   ],
+   [
+    "right",
+    3
+   ]
+  ]
+ },
+ {
+  "dir": "out_alt",
+  "file": "04-low-stance-blade-arc.png",
+  "before": [
+   1240,
+   2216
+  ],
+  "after": [
+   1237,
+   2214
+  ],
+  "cuts": [
+   [
+    "top",
+    3
+   ],
+   [
+    "right",
+    2
+   ]
+  ]
+ },
+ {
+  "dir": "out_alt",
+  "file": "05-blades-meeting.png",
+  "before": [
+   1240,
+   2216
+  ],
+  "after": [
+   1240,
+   2211
+  ],
+  "cuts": [
+   [
+    "right",
+    5
+   ]
+  ]
+ },
+ {
+  "dir": "out_alt",
+  "file": "06-leaping-strike.png",
+  "before": [
+   1240,
+   2216
+  ],
+  "after": [
+   1240,
+   2207
+  ],
+  "cuts": [
+   [
+    "left",
+    6
+   ],
+   [
+    "right",
+    3
+   ]
+  ]
+ },
+ {
+  "dir": "out_alt",
+  "file": "07-full-moon-slash.png",
+  "before": [
+   1244,
+   2216
+  ],
+  "after": [
+   1240,
+   2214
+  ],
+  "cuts": [
+   [
+    "bottom",
+    4
+   ],
+   [
+    "right",
+    2
+   ]
+  ]
+ },
+ {
+  "dir": "out_alt",
+  "file": "08-aftermath-lone-stand.png",
+  "before": [
+   1244,
+   2216
+  ],
+  "after": [
+   1239,
+   2211
+  ],
+  "cuts": [
+   [
+    "bottom",
+    5
+   ],
+   [
+    "right",
+    5
+   ]
+  ]
+ },
+ {
+  "dir": "out_alt",
+  "file": "09-walking-past-the-torii.png",
+  "before": [
+   1244,
+   2216
+  ],
+  "after": [
+   1240,
+   2207
+  ],
+  "cuts": [
+   [
+    "bottom",
+    4
+   ],
+   [
+    "left",
+    6
+   ],
+   [
+    "right",
+    3
+   ]
+  ]
+ },
+ {
+  "dir": "out_alt",
+  "file": "10-calling-into-the-smoke.png",
+  "before": [
+   3736,
+   6688
+  ],
+  "after": [
+   3736,
+   6688
+  ],
+  "cuts": []
+ }
+]
