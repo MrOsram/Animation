@@ -9,6 +9,11 @@
 /build/out_alt/
 /build/out_alt.log
 /build/zips/
+# نسخه‌ی کامل AVIF (۴۱ مگابایت) — با build/recompress.py بازساختنی
+/build/master/
 /.test/node_modules/
 /.test/package*.json
 __pycache__/
+
+# نسخه‌ی وب AVIF — منبعش img/ است (با build/build.py همگام می‌شود)
+/build/web/

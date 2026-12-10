@@ -17,6 +17,14 @@ const dom = new JSDOM(html, {
     w.URL.createObjectURL = blob => { blobStore.push(blob); return 'blob:test/' + blobStore.length; };
     w.URL.revokeObjectURL = () => {};
     w.HTMLAnchorElement.prototype.click = function () { this._clicked = true; };
+    // تصاویر مجموعه‌ی تازه فایل جدا هستند: واکشی را از دیسک شبیه‌سازی می‌کنیم
+    w.fetch = async (href) => {
+      const p = path.join(__dirname, '..', String(href));
+      if (!fs.existsSync(p)) return { ok: false, status: 404 };
+      const buf = fs.readFileSync(p);
+      return { ok: true, status: 200,
+               arrayBuffer: async () => buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) };
+    };
   },
 });
 const w = dom.window, d = w.document;
@@ -87,6 +95,10 @@ ok(!dl.disabled, 'دکمه‌ی دانلود فعال است');
 dl.click();
 
 setTimeout(async () => {
+  // تصاویر مجموعه‌ی تازه با fetch واکشی می‌شوند؛ کمی صبر می‌کنیم
+  for (let i = 0; i < 40 && !/بسته ساخته شد/.test(d.getElementById('status').textContent); i++) {
+    await new Promise(r => setTimeout(r, 25));
+  }
   const status = d.getElementById('status').textContent;
   ok(/بسته ساخته شد/.test(status), 'پیام موفقیت دانلود: ' + status);
   const zipBlob = blobStore[blobStore.length - 1];
@@ -104,7 +116,9 @@ setTimeout(async () => {
   // صحت تصاویر داخل ZIP
   const imgName = names.find(n => n.startsWith('images/'));
   const img = await zip.file(imgName).async('nodebuffer');
-  ok(img.slice(8, 12).toString() === 'WEBP', 'تصویر داخل ZIP یک WEBP معتبر است');
+  const isWebp = img.slice(8, 12).toString() === 'WEBP';
+  const isAvif = img.slice(4, 8).toString() === 'ftyp' && /avi[fs]/.test(img.slice(8, 32).toString('latin1'));
+  ok(isWebp || isAvif, `تصویر داخل ZIP معتبر است (${isAvif ? 'AVIF' : 'WEBP'})`);
   console.log('  حجم تصویر داخل ZIP:', img.length, 'بایت');
 
   // ترتیب نام‌گذاری با ترتیب سبد هم‌خوان است
