@@ -1,0 +1,117 @@
+// آزمون واقعی صفحه: انتخاب به ترتیب، جابه‌جایی، فیلتر، و اعتبارسنجی ZIP
+const fs = require('fs');
+const path = require('path');
+const { JSDOM, VirtualConsole } = require('jsdom');
+const JSZip = require('jszip');
+
+const html = fs.readFileSync(path.join(__dirname, '..', 'gallery.html'), 'utf8');
+const vc = new VirtualConsole();
+const errors = [];
+vc.on('jsdomError', e => errors.push('jsdomError: ' + e.message));
+vc.on('error', e => errors.push('console.error: ' + e));
+
+const blobStore = [];
+const dom = new JSDOM(html, {
+  runScripts: 'dangerously', virtualConsole: vc, url: 'https://preview.local/gallery.html',
+  beforeParse(w) {
+    w.URL.createObjectURL = blob => { blobStore.push(blob); return 'blob:test/' + blobStore.length; };
+    w.URL.revokeObjectURL = () => {};
+    w.HTMLAnchorElement.prototype.click = function () { this._clicked = true; };
+  },
+});
+const w = dom.window, d = w.document;
+const ok = (c, m) => { if (!c) { console.log('FAIL:', m); process.exitCode = 1; } else console.log('PASS:', m); };
+
+const cards = [...d.querySelectorAll('.card')];
+ok(cards.length === 28, `۲۸ کارت ساخته شد (${cards.length})`);
+ok(cards.every(c => c.querySelector('img').src.startsWith('data:image/webp;base64,')), 'همه‌ی تصاویر درون‌خط (base64) هستند');
+ok(cards.every(c => c.querySelector('.desc p').textContent.trim().length > 80), 'همه‌ی کارت‌ها توضیح متنی دارند');
+ok(cards.every(c => c.querySelector('.meta').textContent.includes('ابعاد:')), 'اطلاعات فنی در هر کارت هست');
+
+// انتخاب با کلیک روی تصویر، به ترتیب مشخص و غیرترتیبی
+const pickOrder = [4, 0, 2];
+pickOrder.forEach(i => cards[i].querySelector('.shot').click());
+let chips = [...d.querySelectorAll('.chip')];
+ok(chips.length === 3, 'سه انتخاب ثبت شد');
+const titles = pickOrder.map(i => cards[i].querySelector('h2').textContent);
+ok(chips.map(c => c.querySelector('.t').textContent).join('|') === titles.join('|'),
+   'سبد، ترتیب انتخاب را حفظ می‌کند: ' + titles.join(' → '));
+const badgeOf = i => cards[i].querySelector('.badge').textContent;
+ok(pickOrder.map((cardIdx, pos) => badgeOf(cardIdx) === '۱۲۳'[pos]).every(Boolean),
+   'شماره‌ی ترتیب روی تصاویر درست است: ' + pickOrder.map((c, p) => badgeOf(c)).join(','));
+ok(cards.filter(c => !c.classList.contains('on')).every(c => c.querySelector('.badge').textContent === ''),
+   'تصاویر انتخاب‌نشده شماره ندارند');
+
+// جابه‌جایی ترتیب
+chips[2].querySelector('[data-up]').click();
+chips = [...d.querySelectorAll('.chip')];
+ok(chips[1].querySelector('.t').textContent === titles[2], 'دکمه‌ی ▲ ترتیب را جابه‌جا می‌کند');
+
+// حذف و افزودن دوباره
+chips[0].querySelector('[data-del]').click();
+ok(d.querySelectorAll('.chip').length === 2, 'دکمه‌ی ✕ مورد را حذف می‌کند');
+cards[pickOrder[0]].querySelector('.shot').click();
+ok(d.querySelectorAll('.chip').length === 3, 'انتخاب دوباره کار می‌کند');
+
+// فیلتر و جست‌وجو
+const filterBtns = [...d.querySelectorAll('#filters button')];
+ok(filterBtns.length >= 4, `دکمه‌های فیلتر فصل‌ها موجودند (${filterBtns.length})`);
+filterBtns.find(b => b.textContent.includes('فصل ۳')).click();
+const visible = [...d.querySelectorAll('.card')].filter(c => !c.hidden);
+ok(visible.length === 5, `فیلتر فصل ۳ فقط ۵ تصویر را نشان می‌دهد (${visible.length})`);
+filterBtns[0].click();
+
+const q = d.getElementById('q');
+q.value = 'کاتانا';
+q.dispatchEvent(new w.Event('input'));
+ok([...d.querySelectorAll('.card')].filter(c => !c.hidden).length >= 1, 'جست‌وجوی متنی نتایج را محدود می‌کند');
+q.value = '';
+q.dispatchEvent(new w.Event('input'));
+
+// دانلود ZIP
+const dl = d.getElementById('dl');
+ok(!dl.disabled, 'دکمه‌ی دانلود فعال است');
+dl.click();
+
+setTimeout(async () => {
+  const status = d.getElementById('status').textContent;
+  ok(/بسته ساخته شد/.test(status), 'پیام موفقیت دانلود: ' + status);
+  const zipBlob = blobStore[blobStore.length - 1];
+  ok(!!zipBlob, 'فایل ZIP ساخته شد');
+  const buf = Buffer.from(await zipBlob.arrayBuffer());
+  ok(buf.slice(0, 4).toString('hex') === '504b0304', 'امضای فایل ZIP صحیح است');
+  const zip = await JSZip.loadAsync(buf);
+  const names = Object.keys(zip.files).filter(n => !zip.files[n].dir).sort();
+  console.log('  محتوای ZIP:', names.join(', '));
+  ok(names.filter(n => n.startsWith('images/')).length === 3, 'سه تصویر با ترتیب در ZIP هست');
+  ok(names.includes('README.txt'), 'README.txt در ZIP هست');
+  ok(names.includes('metadata.json'), 'metadata.json در ZIP هست');
+  ok(names.includes('metadata.csv'), 'metadata.csv در ZIP هست');
+
+  // صحت تصاویر داخل ZIP
+  const imgName = names.find(n => n.startsWith('images/'));
+  const img = await zip.file(imgName).async('nodebuffer');
+  ok(img.slice(8, 12).toString() === 'WEBP', 'تصویر داخل ZIP یک WEBP معتبر است');
+  console.log('  حجم تصویر داخل ZIP:', img.length, 'بایت');
+
+  // ترتیب نام‌گذاری با ترتیب سبد هم‌خوان است
+  const cmp = await zip.file('metadata.json').async('string');
+  const meta = JSON.parse(cmp);
+  const chipTitles = [...d.querySelectorAll('.chip .t')].map(e => e.textContent);
+  ok(meta.images.map(i => i.title).join('|') === chipTitles.join('|'),
+     'ترتیب metadata.json با ترتیب سبد یکی است');
+  ok(meta.images.every(i => i.description && i.tags.length && i.source_file), 'هر رکورد فراداده توضیح و برچسب دارد');
+
+  const readme = await zip.file('README.txt').async('string');
+  ok(readme.includes('1) ') && readme.includes('توضیح:'), 'README.txt توضیحات را به ترتیب دارد');
+  const csv = await zip.file('metadata.csv').async('string');
+  ok(csv.split('\r\n').length === 4, 'CSV یک سرسطر و سه سطر داده دارد');
+
+  // TXT مستقل
+  d.getElementById('dlText').click();
+  const txtBlob = blobStore[blobStore.length - 1];
+  ok(txtBlob.type.startsWith('text/plain'), 'خروجی TXT جداگانه ساخته می‌شود');
+
+  ok(errors.length === 0, 'هیچ خطای اجرایی در صفحه نبود ' + JSON.stringify(errors.slice(0, 3)));
+  console.log(process.exitCode ? '\n=== برخی آزمون‌ها شکست خوردند ===' : '\n=== همه‌ی آزمون‌ها موفق ===');
+}, 500);

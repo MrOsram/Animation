@@ -1,0 +1,6 @@
+# خروجی‌های محلی و سنگین — آرشیو اصلی در ریشه‌ی مخزن است
+/extracted/
+/build/tmp.*
+/.test/node_modules/
+/.test/package*.json
+__pycache__/

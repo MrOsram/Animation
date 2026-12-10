@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>گالری پروژه — شکاف سرخ</title>
+<style>
+  :root { --line:#d6d6d6; --ink:#1a1a1a; --mute:#666; --bg:#f4f4f4; --card:#fff; --sel:#b3121b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font-family: Tahoma, Vazirmatn, "Segoe UI", system-ui, sans-serif; line-height:1.75; font-size:15px; }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:16px 20px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .sub { color:var(--mute); font-size:13px; }
+  .wrap { max-width:1400px; margin:0 auto; padding:16px 20px 120px; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0; }
+  button { font:inherit; font-size:13px; padding:6px 12px; background:#fff; color:var(--ink);
+           border:1px solid var(--line); border-radius:4px; cursor:pointer; }
+  button:hover { border-color:#999; }
+  button[aria-pressed="true"] { border-color:var(--sel); color:var(--sel); font-weight:bold; }
+  input[type=search] { font:inherit; font-size:13px; padding:6px 10px; border:1px solid var(--line);
+                       border-radius:4px; background:#fff; min-width:220px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(440px, 1fr)); gap:16px; }
+  @media (max-width:700px) { .grid { grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:6px; overflow:hidden;
+          display:flex; flex-direction:column; }
+  .card.on { border-color:var(--sel); box-shadow:0 0 0 2px #f0c9cb inset; }
+  .shot { position:relative; background:#111; cursor:pointer; display:block; width:100%; border:0; padding:0; }
+  .shot img { display:block; width:100%; height:auto; }
+  .badge { position:absolute; top:8px; inset-inline-start:8px; background:var(--sel); color:#fff;
+           font-size:13px; font-weight:bold; padding:2px 9px; border-radius:999px; display:none; }
+  .card.on .badge { display:block; }
+  .pick { position:absolute; top:8px; inset-inline-end:8px; background:#fff; border:1px solid var(--line);
+          border-radius:4px; font-size:12px; padding:3px 9px; }
+  .body { padding:12px 14px; }
+  .body h2 { font-size:16px; margin:0 0 2px; }
+  .en { color:var(--mute); font-size:12px; direction:ltr; text-align:left; font-family:ui-monospace,monospace; }
+  .chap { font-size:12px; color:var(--sel); margin:4px 0 6px; }
+  .desc p { margin:0; font-size:14px; }
+  .tags { margin:8px 0 0; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:6px; }
+  .tags li { font-size:11px; border:1px solid var(--line); border-radius:999px; padding:1px 8px; color:var(--mute); }
+  .meta { margin-top:10px; font-size:12px; color:var(--mute); border-top:1px dashed var(--line); padding-top:8px; }
+  .meta div { margin:1px 0; }
+  .meta code { direction:ltr; display:inline-block; font-size:11px; }
+  .empty { padding:40px; text-align:center; color:var(--mute); }
+  /* نوار انتخاب */
+  .selbar { position:fixed; inset-inline:0; bottom:0; background:#fff; border-top:1px solid var(--line);
+            padding:10px 16px; z-index:9; box-shadow:0 -2px 8px rgba(0,0,0,.06); }
+  .selbar .inner { max-width:1400px; margin:0 auto; display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap; }
+  .selbar .lbl { font-size:13px; font-weight:bold; white-space:nowrap; padding-top:6px; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; flex:1; max-height:96px; overflow:auto; }
+  .chip { display:flex; align-items:center; gap:4px; border:1px solid var(--line); border-radius:4px;
+          padding:2px 6px; font-size:12px; background:#fafafa; max-width:340px; }
+  .chip b { color:var(--sel); }
+  .chip span.t { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .chip button { padding:0 5px; font-size:11px; border:0; background:transparent; color:var(--mute); }
+  .chip button:hover { color:var(--sel); }
+  .acts { display:flex; gap:6px; flex-wrap:wrap; }
+  .primary { background:var(--sel); color:#fff; border-color:var(--sel); font-weight:bold; }
+  .primary:disabled { background:#ccc; border-color:#ccc; cursor:not-allowed; }
+  .hint { font-size:12px; color:var(--mute); width:100%; }
+</style>
+</head>
+<body>
+<header>
+  <h1>گالری پروژه — «شکاف سرخ»</h1>
+  <div class="sub" id="sub"></div>
+</header>
+
+<div class="wrap">
+  <div class="bar" id="filters"></div>
+  <div class="bar">
+    <input type="search" id="q" placeholder="جست‌وجو در عنوان، توضیح یا برچسب…">
+    <button id="all">انتخاب همه</button>
+    <button id="none">حذف همه‌ی انتخاب‌ها</button>
+    <span class="sub" id="count"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>موردی با این فیلتر پیدا نشد.</div>
+</div>
+
+<div class="selbar">
+  <div class="inner">
+    <div class="lbl" id="selCount">سبد انتخاب (به ترتیب): ۰</div>
+    <div class="chips" id="chips"><span class="hint">هنوز چیزی انتخاب نشده. روی تصویر بزنید تا به سبد اضافه شود؛ ترتیب انتخاب حفظ می‌شود.</span></div>
+    <div class="acts">
+      <button class="primary" id="dl" disabled>دانلود همه (ZIP)</button>
+      <button id="dlText" disabled>فقط توضیحات (TXT)</button>
+    </div>
+    <div class="hint" id="status"></div>
+  </div>
+</div>
+
+<script>
+const ITEMS = /*__DATA__*/;
+const CHAPTERS = /*__CHAPTERS__*/;
+
+/* ---------- برچسب‌های فارسی اعداد ---------- */
+const fa = n => String(n).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+const kb = n => n > 1024*1024 ? (n/1024/1024).toFixed(1)+" مگابایت" : Math.round(n/1024)+" کیلوبایت";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- وضعیت ---------- */
+const order = [];            // شناسه‌ی آیتم‌ها به ترتیب انتخاب
+let filter = "همه", query = "";
+
+const grid = document.getElementById("grid");
+const chipsBox = document.getElementById("chips");
+const selCount = document.getElementById("selCount");
+const countEl = document.getElementById("count");
+const dlBtn = document.getElementById("dl");
+const dlText = document.getElementById("dlText");
+const statusEl = document.getElementById("status");
+
+/* ---------- ساخت کارت‌ها ---------- */
+const cards = new Map();
+ITEMS.forEach(it => {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.dataset.id = it.slug;
+  card.dataset.chapter = it.chapter;
+  card.dataset.text = (it.title + " " + it.title_en + " " + it.desc + " " + it.tags.join(" ") +
+                       " " + (it.ocr || "")).toLowerCase();
+
+  const shot = document.createElement("button");
+  shot.className = "shot";
+  shot.type = "button";
+  shot.title = "انتخاب / لغو انتخاب";
+  shot.innerHTML = `<img loading="lazy" alt="${esc(it.title)}" src="data:image/webp;base64,${it.thumb}">
+    <span class="badge"></span><span class="pick">انتخاب</span>`;
+  shot.addEventListener("click", () => toggle(it.slug));
+
+  const body = document.createElement("div");
+  body.className = "body";
+  const relHtml = it.related.length
+    ? it.related.map(r => `<code>${esc(r)}</code>`).join(" ، ")
+    : "—";
+  body.innerHTML = `
+    <h2>${esc(it.title)}</h2>
+    <div class="en">${esc(it.title_en)}</div>
+    <div class="chap">${esc(it.chapter)}</div>
+    <div class="desc"><p>${esc(it.desc)}</p></div>
+    <ul class="tags">${it.tags.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+    <div class="meta">
+      <div>ابعاد: ${fa(it.w)} × ${fa(it.h)} پیکسل &nbsp;|&nbsp; حجم اصلی: ${fa(kb(it.bytes))} &nbsp;|&nbsp; شناسه: <code>${esc(it.slug)}</code></div>
+      <div>فایل مبدأ: <code>extracted/${esc(it.file)}</code></div>
+      <div>فایل‌های یکسان در آرشیو (${fa(it.dup_count)} نسخه): ${relHtml}</div>
+      ${it.ocr ? `<div>متن روی تصویر: <code>${esc(it.ocr)}</code></div>` : ""}
+      <div style="margin-top:6px"><a href="#" data-dl="${esc(it.slug)}">دانلود همین تصویر</a></div>
+    </div>`;
+  body.querySelector("[data-dl]").addEventListener("click", e => {
+    e.preventDefault();
+    const blob = b64toBlob(it.full, "image/webp");
+    saveBlob(blob, `${it.slug}.webp`);
+  });
+
+  card.append(shot, body);
+  grid.append(card);
+  cards.set(it.slug, card);
+});
+
+/* ---------- فیلترها ---------- */
+const filters = document.getElementById("filters");
+["همه", ...CHAPTERS].forEach(c => {
+  const b = document.createElement("button");
+  b.textContent = c;
+  b.setAttribute("aria-pressed", c === filter);
+  b.addEventListener("click", () => {
+    filter = c;
+    [...filters.children].forEach(x => x.setAttribute("aria-pressed", x.textContent === c));
+    applyFilter();
+  });
+  filters.append(b);
+});
+
+document.getElementById("q").addEventListener("input", e => {
+  query = e.target.value.trim().toLowerCase();
+  applyFilter();
+});
+
+function applyFilter() {
+  let shown = 0;
+  ITEMS.forEach(it => {
+    const card = cards.get(it.slug);
+    const okChapter = filter === "همه" || it.chapter === filter;
+    const okText = !query || card.dataset.text.includes(query);
+    const ok = okChapter && okText;
+    card.hidden = !ok;
+    if (ok) shown++;
+  });
+  document.getElementById("empty").hidden = shown > 0;
+  countEl.textContent = `${fa(shown)} تصویر نمایش داده شده از ${fa(ITEMS.length)}`;
+}
+
+/* ---------- انتخاب و ترتیب ---------- */
+function toggle(slug) {
+  const i = order.indexOf(slug);
+  if (i >= 0) order.splice(i, 1); else order.push(slug);
+  render();
+}
+
+function move(slug, dir) {
+  const i = order.indexOf(slug), j = i + dir;
+  if (i < 0 || j < 0 || j >= order.length) return;
+  [order[i], order[j]] = [order[j], order[i]];
+  render();
+}
+
+function render() {
+  ITEMS.forEach(it => {
+    const card = cards.get(it.slug);
+    const pos = order.indexOf(it.slug);
+    card.classList.toggle("on", pos >= 0);
+    card.querySelector(".badge").textContent = pos >= 0 ? fa(pos + 1) : "";
+    card.querySelector(".pick").textContent = pos >= 0 ? "انتخاب‌شده" : "انتخاب";
+  });
+
+  selCount.textContent = `سبد انتخاب (به ترتیب): ${fa(order.length)}`;
+  if (!order.length) {
+    chipsBox.innerHTML = `<span class="hint">هنوز چیزی انتخاب نشده. روی تصویر بزنید تا به سبد اضافه شود؛ ترتیب انتخاب حفظ می‌شود.</span>`;
+  } else {
+    chipsBox.innerHTML = order.map((slug, i) => {
+      const it = ITEMS.find(x => x.slug === slug);
+      return `<span class="chip"><b>${fa(i+1)}</b><span class="t">${esc(it.title)}</span>
+        <button data-up="${slug}" title="بالا">▲</button>
+        <button data-down="${slug}" title="پایین">▼</button>
+        <button data-del="${slug}" title="حذف">✕</button></span>`;
+    }).join("");
+    chipsBox.querySelectorAll("[data-up]").forEach(b => b.onclick = () => move(b.dataset.up, -1));
+    chipsBox.querySelectorAll("[data-down]").forEach(b => b.onclick = () => move(b.dataset.down, +1));
+    chipsBox.querySelectorAll("[data-del]").forEach(b => b.onclick = () => toggle(b.dataset.del));
+  }
+  dlBtn.disabled = order.length === 0;
+  dlText.disabled = order.length === 0;
+}
+
+document.getElementById("all").onclick = () => {
+  ITEMS.forEach(it => { if (!order.includes(it.slug)) order.push(it.slug); });
+  render();
+};
+document.getElementById("none").onclick = () => { order.length = 0; render(); };
+
+/* ---------- خروجی متنی ---------- */
+function buildText(picked) {
+  const lines = [];
+  lines.push("گالری پروژه — «شکاف سرخ»");
+  lines.push("تصاویر انتخاب‌شده به ترتیب انتخاب");
+  lines.push("=".repeat(60), "");
+  picked.forEach((it, i) => {
+    lines.push(`${i + 1}) ${it.title}`);
+    lines.push(`   عنوان انگلیسی: ${it.title_en}`);
+    lines.push(`   فصل / دسته: ${it.chapter}`);
+    lines.push(`   توضیح: ${it.desc}`);
+    lines.push(`   برچسب‌ها: ${it.tags.join(" ، ")}`);
+    lines.push(`   ابعاد: ${it.w}x${it.h}  | حجم اصلی: ${it.kb} KB`);
+    lines.push(`   شناسه: ${it.slug}`);
+    lines.push(`   فایل مبدأ: extracted/${it.file}`);
+    lines.push(`   فایل‌های یکسان در آرشیو (${it.dup_count} نسخه): ${it.related.length ? it.related.join(" , ") : "-"}`);
+    if (it.ocr) lines.push(`   متن روی تصویر: ${it.ocr}`);
+    lines.push("");
+  });
+  return lines.join("\n");
+}
+
+function buildCSV(picked) {
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const rows = [["order","slug","title_fa","title_en","chapter","description","tags","width","height","source_file","duplicate_files","text_on_image"]
+    .map(q).join(",")];
+  picked.forEach((it, i) => rows.push([i + 1, it.slug, it.title, it.title_en, it.chapter, it.desc,
+    it.tags.join(" | "), it.w, it.h, "extracted/" + it.file, it.related.join(" | "), it.ocr || ""]
+    .map(q).join(",")));
+  return "\ufeff" + rows.join("\r\n");
+}
+
+function buildJSON(picked) {
+  return JSON.stringify({
+    project: "گالری پروژه — شکاف سرخ",
+    exported_at: new Date().toISOString(),
+    count: picked.length,
+    images: picked.map((it, i) => ({
+      order: i + 1, slug: it.slug, title: it.title, title_en: it.title_en,
+      chapter: it.chapter, description: it.desc, tags: it.tags,
+      width: it.w, height: it.h, original_bytes: it.bytes,
+      source_file: "extracted/" + it.file,
+      duplicate_files: it.related,
+      text_on_image: it.ocr || null,
+      zip_file: `images/${String(i + 1).padStart(2, "0")}-${it.slug}.webp`,
+    })),
+  }, null, 2);
+}
+
+/* ---------- ZIP (بدون فشرده‌سازی) ---------- */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(u8) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function b64toBlob(b64, type) {
+  const bin = atob(b64), len = bin.length, u8 = new Uint8Array(len);
+  for (let i = 0; i < len; i++) u8[i] = bin.charCodeAt(i);
+  return new Blob([u8], { type });
+}
+function b64toBytes(b64) {
+  const bin = atob(b64), u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return u8;
+}
+
+function makeZip(files) {   // files: [{name, data:Uint8Array}]
+  const enc = new TextEncoder();
+  const now = new Date();
+  const time = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() / 2)) & 0xFFFF;
+  const date = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+  const parts = [], central = [];
+  let offset = 0;
+
+  for (const f of files) {
+    const name = enc.encode(f.name);
+    const crc = crc32(f.data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true);
+    lh.setUint16(4, 20, true);          // version needed
+    lh.setUint16(6, 0x0800, true);      // UTF-8 flag
+    lh.setUint16(8, 0, true);           // stored
+    lh.setUint16(10, time, true);
+    lh.setUint16(12, date, true);
+    lh.setUint32(14, crc, true);
+    lh.setUint32(18, f.data.length, true);
+    lh.setUint32(22, f.data.length, true);
+    lh.setUint16(26, name.length, true);
+    lh.setUint16(28, 0, true);
+    parts.push(new Uint8Array(lh.buffer), name, f.data);
+    central.push({ name, crc, size: f.data.length, offset });
+    offset += 30 + name.length + f.data.length;
+  }
+
+  const cdStart = offset;
+  let cdSize = 0;
+  for (const e of central) {
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true);
+    ch.setUint16(4, 20, true);
+    ch.setUint16(6, 20, true);
+    ch.setUint16(8, 0x0800, true);
+    ch.setUint16(10, 0, true);
+    ch.setUint16(12, time, true);
+    ch.setUint16(14, date, true);
+    ch.setUint32(16, e.crc, true);
+    ch.setUint32(20, e.size, true);
+    ch.setUint32(24, e.size, true);
+    ch.setUint16(28, e.name.length, true);
+    ch.setUint32(32, 0, true);          // external attrs
+    ch.setUint32(42, e.offset, true);
+    parts.push(new Uint8Array(ch.buffer), e.name);
+    cdSize += 46 + e.name.length;
+  }
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, central.length, true);
+  end.setUint16(10, central.length, true);
+  end.setUint32(12, cdSize, true);
+  end.setUint32(16, cdStart, true);
+  parts.push(new Uint8Array(end.buffer));
+  return new Blob(parts, { type: "application/zip" });
+}
+
+function saveBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+/* ---------- دانلود ---------- */
+document.getElementById("dl").onclick = () => {
+  const picked = order.map(s => ITEMS.find(x => x.slug === s));
+  statusEl.textContent = "در حال آماده‌سازی بسته…";
+  dlBtn.disabled = true;
+
+  setTimeout(() => {
+    try {
+      const files = [];
+      picked.forEach((it, i) => {
+        files.push({ name: `images/${String(i + 1).padStart(2, "0")}-${it.slug}.webp`, data: b64toBytes(it.full) });
+      });
+      files.push({ name: "README.txt", data: new TextEncoder().encode(buildText(picked)) });
+      files.push({ name: "metadata.json", data: new TextEncoder().encode(buildJSON(picked)) });
+      files.push({ name: "metadata.csv", data: new TextEncoder().encode(buildCSV(picked)) });
+      const blob = makeZip(files);
+      const stamp = new Date().toISOString().slice(0, 10);
+      saveBlob(blob, `gallery-${picked.length}-items-${stamp}.zip`);
+      statusEl.textContent = `بسته ساخته شد: ${fa(picked.length)} تصویر + README.txt + metadata.json + metadata.csv`;
+    } catch (err) {
+      statusEl.textContent = "خطا در ساخت بسته: " + err.message;
+    } finally {
+      dlBtn.disabled = order.length === 0;
+    }
+  }, 30);
+};
+
+document.getElementById("dlText").onclick = () => {
+  const picked = order.map(s => ITEMS.find(x => x.slug === s));
+  saveBlob(new Blob([buildText(picked)], { type: "text/plain;charset=utf-8" }), "descriptions.txt");
+};
+
+/* ---------- آغاز ---------- */
+const totalMB = (ITEMS.reduce((a, it) => a + it.bytes, 0) / 1024 / 1024).toFixed(1);
+document.getElementById("sub").textContent =
+  `${fa(ITEMS.length)} تصویر یکتا از مجموعه‌ی «شکاف سرخ» (استخراج‌شده از شش آرشیو P2، P3، P4، P5، P7 و P9) — ` +
+  `مجموع حجم اصلی ${totalMB} مگابایت — فایل‌های تکراری در توضیح هر تصویر فهرست شده‌اند.`;
+applyFilter();
+render();
+</script>
+</body>
+</html>
