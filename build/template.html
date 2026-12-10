@@ -36,6 +36,10 @@
   .body h2 { font-size:16px; margin:0 0 2px; }
   .en { color:var(--mute); font-size:12px; direction:ltr; text-align:left; font-family:ui-monospace,monospace; }
   .chap { font-size:12px; color:var(--sel); margin:4px 0 6px; }
+  .setbadge { display:inline-block; font-size:10px; padding:0 6px; border-radius:3px;
+              background:#eee; color:#444; margin-inline-start:6px; }
+  .setbadge.b { background:#e8f0e8; color:#2d5a33; }
+  .up { color:#2d5a33; }
   .desc p { margin:0; font-size:14px; }
   .tags { margin:8px 0 0; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:6px; }
   .tags li { font-size:11px; border:1px solid var(--line); border-radius:999px; padding:1px 8px; color:var(--mute); }
@@ -65,6 +69,12 @@
 <header>
   <h1>گالری پروژه — «شکاف سرخ»</h1>
   <div class="sub" id="sub"></div>
+  <div class="sub" style="margin-top:6px">
+    بسته‌های دانلود کامل:
+    <a href="https://github.com/MrOsram/Animation/releases/latest/download/story-images-web.zip">WEBP سبک (۸.۷ مگابایت)</a>
+    &nbsp;|&nbsp;
+    <a href="https://github.com/MrOsram/Animation/releases/latest/download/story-images-full-png.zip">PNG کیفیت کامل (۳۳۹ مگابایت)</a>
+  </div>
 </header>
 
 <div class="wrap">
@@ -102,7 +112,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 
 /* ---------- وضعیت ---------- */
 const order = [];            // شناسه‌ی آیتم‌ها به ترتیب انتخاب
-let filter = "همه", query = "";
+let filter = "همه", query = "", setFilter = null;
 
 const grid = document.getElementById("grid");
 const chipsBox = document.getElementById("chips");
@@ -119,6 +129,7 @@ ITEMS.forEach(it => {
   card.className = "card";
   card.dataset.id = it.slug;
   card.dataset.chapter = it.chapter;
+  card.dataset.set = it.set;
   card.dataset.text = (it.title + " " + it.title_en + " " + it.desc + " " + it.tags.join(" ") +
                        " " + (it.ocr || "")).toLowerCase();
 
@@ -138,13 +149,19 @@ ITEMS.forEach(it => {
   body.innerHTML = `
     <h2>${esc(it.title)}</h2>
     <div class="en">${esc(it.title_en)}</div>
-    <div class="chap">${esc(it.chapter)}</div>
+    <div class="chap">${esc(it.chapter)}<span class="setbadge ${it.set === 'B' ? 'b' : ''}">${it.set === 'B' ? 'برش تازه + ارتقای ۴×' : 'مجموعه‌ی اصلی'}</span></div>
     <div class="desc"><p>${esc(it.desc)}</p></div>
     <ul class="tags">${it.tags.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
     <div class="meta">
-      <div>ابعاد: ${fa(it.w)} × ${fa(it.h)} پیکسل &nbsp;|&nbsp; حجم اصلی: ${fa(kb(it.bytes))} &nbsp;|&nbsp; شناسه: <code>${esc(it.slug)}</code></div>
-      <div>فایل مبدأ: <code>extracted/${esc(it.file)}</code></div>
-      <div>فایل‌های یکسان در آرشیو (${fa(it.dup_count)} نسخه): ${relHtml}</div>
+      <div>ابعاد نسخه‌ی کامل: ${fa(it.w)} × ${fa(it.h)} پیکسل &nbsp;|&nbsp; حجم فایل اصلی: ${fa(kb(it.bytes))} &nbsp;|&nbsp; شناسه: <code>${esc(it.slug)}</code></div>
+      ${it.gw && (it.gw !== it.w || it.gh !== it.h)
+        ? `<div>نسخه‌ی نمایش در گالری: ${fa(it.gw)} × ${fa(it.gh)} پیکسل</div>` : ""}
+      ${it.set === 'B'
+        ? `<div>برش از شیت: <code>${esc(it.sheet_title)}</code> — سلول <code>${esc(it.sheet_cell)}</code></div>
+           <div>اندازه‌ی پیش از ارتقا: ${fa(it.raw[0] || '—')} × ${fa(it.raw[1] || '—')} پیکسل &nbsp;|&nbsp; بزرگ‌نمایی: <span class="up">Real-ESRGAN ۴×</span></div>
+           <div>فایل خروجی: <code>${esc(it.source)}</code></div>`
+        : `<div>فایل مبدأ: <code>extracted/${esc(it.file)}</code></div>
+           <div>فایل‌های یکسان در آرشیو (${fa(it.dup_count)} نسخه): ${relHtml}</div>`}
       ${it.ocr ? `<div>متن روی تصویر: <code>${esc(it.ocr)}</code></div>` : ""}
       <div style="margin-top:6px"><a href="#" data-dl="${esc(it.slug)}">دانلود همین تصویر</a></div>
     </div>`;
@@ -161,16 +178,34 @@ ITEMS.forEach(it => {
 
 /* ---------- فیلترها ---------- */
 const filters = document.getElementById("filters");
-["همه", ...CHAPTERS].forEach(c => {
+const SETS = [["همه", null], ["برش تازه + ارتقای ۴×", "B"], ["مجموعه‌ی اصلی", "A"]];
+SETS.forEach(([label, val]) => {
+  const b = document.createElement("button");
+  b.textContent = label;
+  b.setAttribute("aria-pressed", val === null);
+  b.addEventListener("click", () => {
+    filter = "همه"; setFilter = val;
+    [...filters.children].forEach(x => x === b
+      ? x.setAttribute("aria-pressed", true)
+      : (x.dataset.set ? x.setAttribute("aria-pressed", false) : null));
+    applyFilter();
+  });
+  b.dataset.set = val === null ? "" : val;
+  filters.append(b);
+});
+const chapFilters = document.createElement("span");
+chapFilters.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;";
+filters.append(chapFilters);
+[...new Set(CHAPTERS)].forEach(c => {
   const b = document.createElement("button");
   b.textContent = c;
   b.setAttribute("aria-pressed", c === filter);
   b.addEventListener("click", () => {
     filter = c;
-    [...filters.children].forEach(x => x.setAttribute("aria-pressed", x.textContent === c));
+    [...chapFilters.children].forEach(x => x.setAttribute("aria-pressed", x.textContent === c));
     applyFilter();
   });
-  filters.append(b);
+  chapFilters.append(b);
 });
 
 document.getElementById("q").addEventListener("input", e => {
@@ -183,8 +218,9 @@ function applyFilter() {
   ITEMS.forEach(it => {
     const card = cards.get(it.slug);
     const okChapter = filter === "همه" || it.chapter === filter;
+    const okSet = setFilter === null || it.set === setFilter;
     const okText = !query || card.dataset.text.includes(query);
-    const ok = okChapter && okText;
+    const ok = okChapter && okSet && okText;
     card.hidden = !ok;
     if (ok) shown++;
   });
@@ -415,9 +451,11 @@ document.getElementById("dlText").onclick = () => {
 
 /* ---------- آغاز ---------- */
 const totalMB = (ITEMS.reduce((a, it) => a + it.bytes, 0) / 1024 / 1024).toFixed(1);
+const nNew = ITEMS.filter(i => i.set === "B").length;
+const nOld = ITEMS.length - nNew;
 document.getElementById("sub").textContent =
-  `${fa(ITEMS.length)} تصویر یکتا از مجموعه‌ی «شکاف سرخ» (استخراج‌شده از شش آرشیو P2، P3، P4، P5، P7 و P9) — ` +
-  `مجموع حجم اصلی ${totalMB} مگابایت — فایل‌های تکراری در توضیح هر تصویر فهرست شده‌اند.`;
+  `${fa(nNew)} تصویر تازه (برش دقیق از پنج داستان‌بورد + ارتقای ۴× با Real-ESRGAN) ` +
+  `و ${fa(nOld)} تصویر از مجموعه‌ی اصلی «شکاف سرخ» — مجموعاً ${fa(ITEMS.length)} تصویر با توضیح فارسی.`;
 applyFilter();
 render();
 </script>

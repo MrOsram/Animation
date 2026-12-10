@@ -1,0 +1,743 @@
+[
+ {
+  "id": "A1",
+  "sheet": "A",
+  "name": "01-hunter-crossing-the-flood",
+  "raw": [
+   558,
+   312
+  ],
+  "cut": [
+   554,
+   310
+  ],
+  "ar_raw": 1.788,
+  "ar_cut": 1.787,
+  "out": [
+   2216,
+   1240
+  ]
+ },
+ {
+  "id": "A2",
+  "sheet": "A",
+  "name": "02-hunter-walking-toward-patrol",
+  "raw": [
+   558,
+   312
+  ],
+  "cut": [
+   554,
+   310
+  ],
+  "ar_raw": 1.788,
+  "ar_cut": 1.787,
+  "out": [
+   2216,
+   1240
+  ]
+ },
+ {
+  "id": "A3",
+  "sheet": "A",
+  "name": "03-first-lunge",
+  "raw": [
+   556,
+   312
+  ],
+  "cut": [
+   554,
+   312
+  ],
+  "ar_raw": 1.782,
+  "ar_cut": 1.776,
+  "out": [
+   2216,
+   1248
+  ]
+ },
+ {
+  "id": "A4",
+  "sheet": "A",
+  "name": "04-low-stance-blade-arc",
+  "raw": [
+   558,
+   314
+  ],
+  "cut": [
+   554,
+   310
+  ],
+  "ar_raw": 1.777,
+  "ar_cut": 1.787,
+  "out": [
+   2216,
+   1240
+  ]
+ },
+ {
+  "id": "A5",
+  "sheet": "A",
+  "name": "05-blades-meeting",
+  "raw": [
+   558,
+   314
+  ],
+  "cut": [
+   554,
+   310
+  ],
+  "ar_raw": 1.777,
+  "ar_cut": 1.787,
+  "out": [
+   2216,
+   1240
+  ]
+ },
+ {
+  "id": "A6",
+  "sheet": "A",
+  "name": "06-leaping-strike",
+  "raw": [
+   556,
+   314
+  ],
+  "cut": [
+   554,
+   310
+  ],
+  "ar_raw": 1.771,
+  "ar_cut": 1.787,
+  "out": [
+   2216,
+   1240
+  ]
+ },
+ {
+  "id": "A7",
+  "sheet": "A",
+  "name": "07-full-moon-slash",
+  "raw": [
+   558,
+   315
+  ],
+  "cut": [
+   554,
+   311
+  ],
+  "ar_raw": 1.771,
+  "ar_cut": 1.781,
+  "out": [
+   2216,
+   1244
+  ]
+ },
+ {
+  "id": "A8",
+  "sheet": "A",
+  "name": "08-aftermath-lone-stand",
+  "raw": [
+   558,
+   315
+  ],
+  "cut": [
+   554,
+   311
+  ],
+  "ar_raw": 1.771,
+  "ar_cut": 1.781,
+  "out": [
+   2216,
+   1244
+  ]
+ },
+ {
+  "id": "A9",
+  "sheet": "A",
+  "name": "09-walking-past-the-torii",
+  "raw": [
+   556,
+   315
+  ],
+  "cut": [
+   554,
+   311
+  ],
+  "ar_raw": 1.765,
+  "ar_cut": 1.781,
+  "out": [
+   2216,
+   1244
+  ]
+ },
+ {
+  "id": "B1",
+  "sheet": "B",
+  "name": "10-calling-into-the-smoke",
+  "raw": [
+   1672,
+   934
+  ],
+  "cut": [
+   1672,
+   934
+  ],
+  "ar_raw": 1.79,
+  "ar_cut": 1.79,
+  "out": [
+   6688,
+   3736
+  ]
+ },
+ {
+  "id": "B2",
+  "sheet": "B",
+  "name": "11-reaching-across-the-rift",
+  "raw": [
+   1672,
+   934
+  ],
+  "cut": [
+   1672,
+   934
+  ],
+  "ar_raw": 1.79,
+  "ar_cut": 1.79,
+  "out": [
+   6688,
+   3736
+  ]
+ },
+ {
+  "id": "B3",
+  "sheet": "B",
+  "name": "12-despair-close-up",
+  "raw": [
+   1672,
+   934
+  ],
+  "cut": [
+   1672,
+   930
+  ],
+  "ar_raw": 1.79,
+  "ar_cut": 1.798,
+  "out": [
+   6688,
+   3720
+  ]
+ },
+ {
+  "id": "B4",
+  "sheet": "B",
+  "name": "13-the-girl-in-red-light",
+  "raw": [
+   1672,
+   948
+  ],
+  "cut": [
+   1672,
+   942
+  ],
+  "ar_raw": 1.764,
+  "ar_cut": 1.775,
+  "out": [
+   6688,
+   3768
+  ]
+ },
+ {
+  "id": "B5",
+  "sheet": "B",
+  "name": "14-facing-the-vortex",
+  "raw": [
+   1672,
+   948
+  ],
+  "cut": [
+   1672,
+   940
+  ],
+  "ar_raw": 1.764,
+  "ar_cut": 1.779,
+  "out": [
+   6688,
+   3760
+  ]
+ },
+ {
+  "id": "B6",
+  "sheet": "B",
+  "name": "15-hand-into-the-flame",
+  "raw": [
+   1672,
+   948
+  ],
+  "cut": [
+   1672,
+   946
+  ],
+  "ar_raw": 1.764,
+  "ar_cut": 1.767,
+  "out": [
+   6688,
+   3784
+  ]
+ },
+ {
+  "id": "C1",
+  "sheet": "C",
+  "name": "16-witnesses-of-the-burning-city",
+  "raw": [
+   1672,
+   941
+  ],
+  "cut": [
+   1672,
+   941
+  ],
+  "ar_raw": 1.777,
+  "ar_cut": 1.777,
+  "out": [
+   6688,
+   3764
+  ]
+ },
+ {
+  "id": "C2",
+  "sheet": "C",
+  "name": "17-turning-from-the-blaze",
+  "raw": [
+   1672,
+   941
+  ],
+  "cut": [
+   1672,
+   941
+  ],
+  "ar_raw": 1.777,
+  "ar_cut": 1.777,
+  "out": [
+   6688,
+   3764
+  ]
+ },
+ {
+  "id": "C3",
+  "sheet": "C",
+  "name": "18-two-shot-of-fear",
+  "raw": [
+   1672,
+   941
+  ],
+  "cut": [
+   1672,
+   941
+  ],
+  "ar_raw": 1.777,
+  "ar_cut": 1.777,
+  "out": [
+   6688,
+   3764
+  ]
+ },
+ {
+  "id": "C4",
+  "sheet": "C",
+  "name": "19-boy-before-the-inferno",
+  "raw": [
+   1672,
+   941
+  ],
+  "cut": [
+   1672,
+   941
+  ],
+  "ar_raw": 1.777,
+  "ar_cut": 1.777,
+  "out": [
+   6688,
+   3764
+  ]
+ },
+ {
+  "id": "C5",
+  "sheet": "C",
+  "name": "20-the-smiling-entity",
+  "raw": [
+   1672,
+   941
+  ],
+  "cut": [
+   1672,
+   941
+  ],
+  "ar_raw": 1.777,
+  "ar_cut": 1.777,
+  "out": [
+   6688,
+   3764
+  ]
+ },
+ {
+  "id": "C6",
+  "sheet": "C",
+  "name": "21-grin-close-up",
+  "raw": [
+   1672,
+   941
+  ],
+  "cut": [
+   1672,
+   941
+  ],
+  "ar_raw": 1.777,
+  "ar_cut": 1.777,
+  "out": [
+   6688,
+   3764
+  ]
+ },
+ {
+  "id": "D1",
+  "sheet": "D",
+  "name": "22-moon-over-the-sleeping-city",
+  "raw": [
+   833,
+   310
+  ],
+  "cut": [
+   831,
+   308
+  ],
+  "ar_raw": 2.687,
+  "ar_cut": 2.698,
+  "out": [
+   3324,
+   1232
+  ]
+ },
+ {
+  "id": "D2",
+  "sheet": "D",
+  "name": "23-one-window-lit",
+  "raw": [
+   832,
+   310
+  ],
+  "cut": [
+   832,
+   308
+  ],
+  "ar_raw": 2.684,
+  "ar_cut": 2.701,
+  "out": [
+   3328,
+   1232
+  ]
+ },
+ {
+  "id": "D3",
+  "sheet": "D",
+  "name": "24-flames-climb-the-pagoda",
+  "raw": [
+   833,
+   316
+  ],
+  "cut": [
+   833,
+   310
+  ],
+  "ar_raw": 2.636,
+  "ar_cut": 2.687,
+  "out": [
+   3332,
+   1240
+  ]
+ },
+ {
+  "id": "D4",
+  "sheet": "D",
+  "name": "25-burning-from-within",
+  "raw": [
+   832,
+   316
+  ],
+  "cut": [
+   832,
+   310
+  ],
+  "ar_raw": 2.633,
+  "ar_cut": 2.684,
+  "out": [
+   3328,
+   1240
+  ]
+ },
+ {
+  "id": "D5",
+  "sheet": "D",
+  "name": "26-columns-of-smoke",
+  "raw": [
+   833,
+   315
+  ],
+  "cut": [
+   833,
+   311
+  ],
+  "ar_raw": 2.644,
+  "ar_cut": 2.678,
+  "out": [
+   3332,
+   1244
+  ]
+ },
+ {
+  "id": "D6",
+  "sheet": "D",
+  "name": "27-the-city-consumed",
+  "raw": [
+   832,
+   315
+  ],
+  "cut": [
+   832,
+   311
+  ],
+  "ar_raw": 2.641,
+  "ar_cut": 2.675,
+  "out": [
+   3328,
+   1244
+  ]
+ },
+ {
+  "id": "E1",
+  "sheet": "E",
+  "name": "28-the-city-under-blood-moon",
+  "raw": [
+   1672,
+   705
+  ],
+  "cut": [
+   1664,
+   705
+  ],
+  "ar_raw": 2.372,
+  "ar_cut": 2.36,
+  "out": [
+   6656,
+   2820
+  ]
+ },
+ {
+  "id": "E2",
+  "sheet": "E",
+  "name": "29-two-shadows-watching",
+  "raw": [
+   1654,
+   705
+  ],
+  "cut": [
+   1650,
+   701
+  ],
+  "ar_raw": 2.346,
+  "ar_cut": 2.354,
+  "out": [
+   6600,
+   2804
+  ]
+ },
+ {
+  "id": "E3",
+  "sheet": "E",
+  "name": "30-faces-in-the-glow",
+  "raw": [
+   1670,
+   705
+  ],
+  "cut": [
+   1670,
+   701
+  ],
+  "ar_raw": 2.369,
+  "ar_cut": 2.382,
+  "out": [
+   6680,
+   2804
+  ]
+ },
+ {
+  "id": "E4",
+  "sheet": "E",
+  "name": "31-boy-close-up-ember",
+  "raw": [
+   1672,
+   705
+  ],
+  "cut": [
+   1672,
+   697
+  ],
+  "ar_raw": 2.372,
+  "ar_cut": 2.399,
+  "out": [
+   6688,
+   2788
+  ]
+ },
+ {
+  "id": "E5",
+  "sheet": "E",
+  "name": "32-girl-in-tears",
+  "raw": [
+   1654,
+   705
+  ],
+  "cut": [
+   1652,
+   703
+  ],
+  "ar_raw": 2.346,
+  "ar_cut": 2.35,
+  "out": [
+   6608,
+   2812
+  ]
+ },
+ {
+  "id": "E6",
+  "sheet": "E",
+  "name": "33-entity-emerging",
+  "raw": [
+   1675,
+   705
+  ],
+  "cut": [
+   1669,
+   705
+  ],
+  "ar_raw": 2.376,
+  "ar_cut": 2.367,
+  "out": [
+   6676,
+   2820
+  ]
+ },
+ {
+  "id": "E7",
+  "sheet": "E",
+  "name": "34-silhouette-before-the-moon",
+  "raw": [
+   1674,
+   708
+  ],
+  "cut": [
+   1672,
+   708
+  ],
+  "ar_raw": 2.364,
+  "ar_cut": 2.362,
+  "out": [
+   6688,
+   2832
+  ]
+ },
+ {
+  "id": "E8",
+  "sheet": "E",
+  "name": "35-reaching-grin",
+  "raw": [
+   1653,
+   707
+  ],
+  "cut": [
+   1653,
+   707
+  ],
+  "ar_raw": 2.338,
+  "ar_cut": 2.338,
+  "out": [
+   6612,
+   2828
+  ]
+ },
+ {
+  "id": "E9",
+  "sheet": "E",
+  "name": "36-the-giant-hand",
+  "raw": [
+   1675,
+   708
+  ],
+  "cut": [
+   1671,
+   708
+  ],
+  "ar_raw": 2.366,
+  "ar_cut": 2.36,
+  "out": [
+   6684,
+   2832
+  ]
+ },
+ {
+  "id": "E10",
+  "sheet": "E",
+  "name": "37-final-close-up-boy",
+  "raw": [
+   1674,
+   705
+  ],
+  "cut": [
+   1672,
+   705
+  ],
+  "ar_raw": 2.374,
+  "ar_cut": 2.372,
+  "out": [
+   6688,
+   2820
+  ]
+ },
+ {
+  "id": "E11",
+  "sheet": "E",
+  "name": "38-final-close-up-girl",
+  "raw": [
+   1653,
+   705
+  ],
+  "cut": [
+   1651,
+   705
+  ],
+  "ar_raw": 2.345,
+  "ar_cut": 2.342,
+  "out": [
+   6604,
+   2820
+  ]
+ },
+ {
+  "id": "E12",
+  "sheet": "E",
+  "name": "39-into-the-burning-city",
+  "raw": [
+   1670,
+   705
+  ],
+  "cut": [
+   1670,
+   705
+  ],
+  "ar_raw": 2.369,
+  "ar_cut": 2.369,
+  "out": [
+   6680,
+   2820
+  ]
+ }
+]

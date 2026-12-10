@@ -1,0 +1,178 @@
+[
+ {
+  "file": "03-first-lunge.png",
+  "top": 0,
+  "bottom": 6,
+  "left": 5,
+  "right": 0,
+  "new": [
+   2211,
+   1242
+  ]
+ },
+ {
+  "file": "06-leaping-strike.png",
+  "top": 0,
+  "bottom": 0,
+  "left": 5,
+  "right": 0,
+  "new": [
+   2211,
+   1240
+  ]
+ },
+ {
+  "file": "07-full-moon-slash.png",
+  "top": 0,
+  "bottom": 4,
+  "left": 0,
+  "right": 0,
+  "new": [
+   2216,
+   1240
+  ]
+ },
+ {
+  "file": "08-aftermath-lone-stand.png",
+  "top": 0,
+  "bottom": 4,
+  "left": 0,
+  "right": 0,
+  "new": [
+   2216,
+   1240
+  ]
+ },
+ {
+  "file": "09-walking-past-the-torii.png",
+  "top": 0,
+  "bottom": 4,
+  "left": 5,
+  "right": 0,
+  "new": [
+   2211,
+   1240
+  ]
+ },
+ {
+  "file": "12-despair-close-up.png",
+  "top": 20,
+  "bottom": 0,
+  "left": 0,
+  "right": 0,
+  "new": [
+   6688,
+   3700
+  ]
+ },
+ {
+  "file": "13-the-girl-in-red-light.png",
+  "top": 25,
+  "bottom": 10,
+  "left": 0,
+  "right": 0,
+  "new": [
+   6688,
+   3733
+  ]
+ },
+ {
+  "file": "14-facing-the-vortex.png",
+  "top": 15,
+  "bottom": 27,
+  "left": 0,
+  "right": 0,
+  "new": [
+   6688,
+   3718
+  ]
+ },
+ {
+  "file": "15-hand-into-the-flame.png",
+  "top": 29,
+  "bottom": 0,
+  "left": 0,
+  "right": 0,
+  "new": [
+   6688,
+   3755
+  ]
+ },
+ {
+  "file": "26-columns-of-smoke.png",
+  "top": 0,
+  "bottom": 0,
+  "left": 0,
+  "right": 4,
+  "new": [
+   3328,
+   1244
+  ]
+ },
+ {
+  "file": "29-two-shadows-watching.png",
+  "top": 0,
+  "bottom": 3,
+  "left": 0,
+  "right": 0,
+  "new": [
+   6600,
+   2801
+  ]
+ },
+ {
+  "file": "30-faces-in-the-glow.png",
+  "top": 0,
+  "bottom": 2,
+  "left": 3,
+  "right": 0,
+  "new": [
+   6677,
+   2802
+  ]
+ },
+ {
+  "file": "32-girl-in-tears.png",
+  "top": 0,
+  "bottom": 0,
+  "left": 0,
+  "right": 7,
+  "new": [
+   6601,
+   2812
+  ]
+ },
+ {
+  "file": "35-reaching-grin.png",
+  "top": 0,
+  "bottom": 0,
+  "left": 2,
+  "right": 0,
+  "new": [
+   6610,
+   2828
+  ]
+ },
+ {
+  "file": "36-the-giant-hand.png",
+  "top": 0,
+  "bottom": 0,
+  "left": 5,
+  "right": 0,
+  "new": [
+   6679,
+   2832
+  ]
+ },
+ {
+  "file": "39-into-the-burning-city.png",
+  "top": 0,
+  "bottom": 0,
+  "left": 2,
+  "right": 0,
+  "new": [
+   6678,
+   2820
+  ]
+ }
+]
